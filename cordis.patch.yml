@@ -1,0 +1,8 @@
+# dsh-moma-plugin 的组合包配置层。
+#
+# profile 启动时，本层在 @deepseek-ai/dsh-base 之后应用。
+# 插件行按「包名」引用，这样 Node 的模块解析才能找到已安装的代码。
+
+- insert:
+    - id: moma-plugin
+      name: dsh-moma-plugin

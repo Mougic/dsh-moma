@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/T-Auto/dsh-std/8a15541117cb3c13ddb8f2468308691b6051d162/packages/manifest/schema/dsh-plugin-0.15.schema.json",
+  "manifestVersion": "0.15",
+  "id": "dsh-moma-plugin",
+  "name": "dsh-moma-plugin",
+  "version": "0.1.0",
+  "description": "Query Beike internal business data (meetings, metrics, Hive, spaces) from DeepSeek Harness through the MOMA CLI.",
+  "license": "MIT",
+  "facets": {
+    "host": {
+      "entry": "index.js",
+      "apiVersion": "v1alpha1"
+    }
+  },
+  "requires": {
+    "contracts": [
+      {
+        "apiVersion": "tools.dsh/v1alpha1",
+        "kind": "Tool"
+      }
+    ]
+  },
+  "permissions": [
+    {
+      "name": "dsh-moma.process.spawn",
+      "scope": "subprocess",
+      "reason": "Spawn the local MOMA CLI as a top-level process to run read and write gateway calls under its own approval gates."
+    }
+  ],
+  "contributes": {
+    "x-tool-namespaces": [
+      {
+        "serverName": "moma",
+        "transport": "in-process",
+        "publicPrefix": "moma_",
+        "tools": ["moma_service_list", "moma_api_list", "moma_api_schema", "moma_api_call"]
+      }
+    ]
+  },
+  "subscriptions": [],
+  "source": {
+    "repository": "https://github.com/Mougic/dsh-moma-plugin"
+  }
+}
