@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      # 安装 dsh-tools / cordis（含其传递依赖），用于加载插件并验证工具注册。
+      # 锁明确版本：npm 上 @deepseek-ai/dsh-tools 的 latest 标签指向了旧的 0.0.1-rc.x，
+      # 与本插件 peerDependencies 声明的 >=0.2.2-rc.1 不符，故这里指定已知可用的组合。
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund @deepseek-ai/dsh-tools@0.2.2-rc.5 @deepseek-ai/cordis@4.1.0
+
+      # 无需 MOMA 登录态：验证插件能否被真实 cordis 加载、4 个工具能否注册成功。
+      # （真实调用 MOMA CLI 的端到端断言仅在本机有登录态时手动跑。）
+      - name: Smoke test (plugin loads, tools register)
+        run: node test/smoke.js

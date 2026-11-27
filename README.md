@@ -2,6 +2,11 @@
 
 让 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）通过 **MOMA CLI** 查询贝壳内部业务数据：会议、会议纪要、指标、Hive 数据、知识库空间、定时任务等。
 
+[![CI](https://github.com/Mougic/dsh-moma/actions/workflows/ci.yml/badge.svg)](https://github.com/Mougic/dsh-moma/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/Mougic/dsh-moma)](https://github.com/Mougic/dsh-moma/blob/main/LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/Mougic/dsh-moma)](https://github.com/Mougic/dsh-moma/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/Mougic/dsh-moma)](https://github.com/Mougic/dsh-moma/commits/main)
+
 > [!IMPORTANT]
 > MOMA CLI 只在贝壳内网环境可用，且需要本机登录态。本插件是社区作品，与 DeepSeek 和贝壳官方均无关联。
 
@@ -13,6 +18,27 @@
 | `moma_api_list` | 列出某个服务下可用的 API | `moma <service> list --json` |
 | `moma_api_schema` | 查看某个 API 的出入参与风险级别 | `moma <service> schema <apiName> --json` |
 | `moma_api_call` | 调用某个 API | `moma <service> api <apiName> --json` |
+
+---
+
+## 快速开始（一键安装）
+
+确保本机已装 DSH 与 MOMA CLI 并已登录（见下方[前置条件](#前置条件)），然后一条命令装到 DSH：
+
+```bash
+dsh plugin --profile web add github:Mougic/dsh-moma
+```
+
+> 首次从 Git 安装时 pnpm 会要求授权构建脚本。按 DSH 的提示把包名加进 profile 的 `pnpm-workspace.yaml`：
+>
+> ```yaml
+> allowBuilds:
+>   dsh-moma-plugin: true
+> ```
+>
+> 然后重新执行 `add`。建议锁定 commit：`github:Mougic/dsh-moma#<sha>`。
+
+不想用命令？也可以点仓库右上角 **Code → Download ZIP**，解压后走[本地目录安装](#方式二本地目录安装)。
 
 ---
 
@@ -37,7 +63,7 @@
 ### 方式一：从 GitHub 安装（推荐）
 
 ```bash
-dsh plugin --profile web add github:Mougic/dsh-moma-plugin
+dsh plugin --profile web add github:Mougic/dsh-moma
 ```
 
 > 首次从 Git 安装时 pnpm 会要求授权构建脚本。按 DSH 的提示把包名加进 profile 的 `pnpm-workspace.yaml`：
@@ -47,15 +73,15 @@ dsh plugin --profile web add github:Mougic/dsh-moma-plugin
 >   dsh-moma-plugin: true
 > ```
 >
-> 然后重新执行 `add`。建议锁定 commit：`github:Mougic/dsh-moma-plugin#<sha>`。
+> 然后重新执行 `add`。建议锁定 commit：`github:Mougic/dsh-moma#<sha>`。
 
 ### 方式二：本地目录安装
 
-把本仓库 clone 到本机任意目录，然后执行：
+把本仓库 clone 到本机任意目录（或下载 ZIP 解压），然后执行：
 
 ```bash
 # 用绝对路径最稳妥（Web 端的插件管理器只接受绝对路径）
-dsh plugin --profile web add /绝对路径/dsh-moma-plugin
+dsh plugin --profile web add /绝对路径/dsh-moma
 ```
 
 首次使用 `dsh plugin` 会自动初始化该 profile（以 `@deepseek-ai/dsh-base` 为第一个组合包），并把你的插件追加进 `dsh.profile.bundles`。
@@ -135,11 +161,10 @@ MIT
 欢迎 Issue 与 PR。本地开发：
 
 ```bash
-git clone https://github.com/Mougic/dsh-moma-plugin
-cd dsh-moma-plugin
+git clone https://github.com/Mougic/dsh-moma
+cd dsh-moma
 npm install @deepseek-ai/dsh-tools @deepseek-ai/cordis @deepseek-ai/dsh-system-prompt
-node test/integration.js   # 需要本机已登录 MOMA CLI
+node test/smoke.js   # 无需 MOMA 登录态，验证插件加载与工具注册
 ```
 
-测试分两层：`test/integration.js` 会真实加载 cordis + dsh-tools 并调用 MOMA CLI（需登录态）；CI 环境无登录态时仅验证插件加载与工具注册。
-
+`test/smoke.js` 会真实加载 cordis + dsh-tools，验证插件能被加载且 4 个工具注册成功（无需 MOMA 登录态，CI 直接运行）。需要本机登录态的端到端调用，可在 smoke 测试基础上自行扩展。
